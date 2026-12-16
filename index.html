@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HubSpot Asset Naming Tool</title>
+<style>
+:root{--midnight:#011043;--sage:#C6D3AD;--ice:#C5DDEF;--heron:#D9DEE1;--cobalt:#408DF1;--black:#0B0C0C;--white:#fff;--err:#A8221B;--errbg:#FBE9E7;--warn:#7A5B00;--warnbg:#FFF6DB;--ok:#1E4D2B}
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7F8;color:var(--black);font:14px/1.45 "Century Gothic","Segoe UI",system-ui,Arial,sans-serif}
+h1,h2,h3{font-family:Cambria,Georgia,serif;font-weight:400;margin:0}
+header{background:var(--midnight);color:#fff;padding:18px 28px 0}
+header h1{font-size:26px}
+header p{margin:4px 0 14px;color:var(--ice);font-size:13px}
+.tabs{display:flex;gap:4px}
+.tab{background:transparent;border:0;color:var(--ice);padding:10px 18px;font:inherit;cursor:pointer;border-radius:8px 8px 0 0}
+.tab[aria-selected=true]{background:#F5F7F8;color:var(--midnight);font-weight:700}
+.tab:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cobalt);outline-offset:1px}
+main{padding:20px 28px 60px;max-width:1500px;margin:0 auto}
+.assets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{border:1px solid var(--midnight);background:#fff;color:var(--midnight);padding:7px 16px;border-radius:999px;cursor:pointer;font:inherit}
+.pill[aria-selected=true]{background:var(--midnight);color:#fff}
+.slotbar{background:var(--ice);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.slotbar b{font-family:Cambria,Georgia,serif;font-size:15px;font-weight:700}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.btn{background:var(--midnight);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+.btn.sec{background:#fff;color:var(--midnight);border:1px solid var(--midnight)}
+.rowhead select.clone{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--midnight);border-radius:6px;background:#fff;color:var(--midnight);cursor:pointer}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:hover{filter:brightness(1.2)}
+.legend{margin-left:auto;font-size:12px;color:#445}
+.row{background:#fff;border:1px solid var(--heron);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.rowhead{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#EEF2F4;font-size:12px;color:#445}
+.rowhead .sp{flex:1}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px;padding:12px}
+.f label{display:block;font-size:11px;font-weight:700;color:var(--midnight);margin-bottom:2px;line-height:1.2}
+.f label span{display:block;font-weight:400;color:#556}
+.f select,.f input{width:100%;padding:7px 8px;border:1px solid #B9C2C8;border-radius:6px;font:inherit;background:#fff;min-height:34px}
+.f select:disabled{background:#EEF1F3;color:#778}
+.hint{font-size:11px;color:#556;margin-top:2px;min-height:14px}
+.hint.w{color:var(--warn);background:var(--warnbg);padding:1px 5px;border-radius:4px}
+.s3{grid-column:span 1}
+.s3 .auto{padding:7px 8px;border:1px dashed #9AA6AE;border-radius:6px;background:#F4F7F9;min-height:34px;font-size:13px;overflow-wrap:anywhere}
+.result{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--heron);background:#F8FAFB}
+.result .lbl{font-size:11px;font-weight:700;color:var(--midnight);white-space:nowrap}
+.result .out{flex:1;font:14px/1.4 Consolas,"SF Mono",Menlo,monospace;padding:7px 10px;border-radius:6px;background:var(--sage);color:var(--midnight);min-height:34px;overflow-wrap:anywhere}
+.result .out.empty{background:#EEF1F3;color:#889}
+.result .out.miss{background:var(--errbg);color:var(--err);font-family:inherit;font-weight:700}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--midnight);color:#fff;padding:9px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+section.card{background:#fff;border:1px solid var(--heron);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+section.card h2{font-size:20px;color:var(--midnight);margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--heron);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--midnight);color:#fff;font-weight:400}
+td.name{font-weight:700;color:var(--midnight)}
+ol.g{margin:0;padding-left:20px}ol.g li{margin:5px 0}
+.exgroup h3{font-size:16px;color:var(--midnight);margin:14px 0 6px}
+.ex{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #EEF1F3}
+.ex code{flex:1;font:13px/1.4 Consolas,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+.badge{font-size:11px;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.note{font-size:12px;color:#556;font-style:italic;display:block;margin-top:2px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>HubSpot Asset Naming Tool</h1>
+  <p>Choose from the dropdowns. Fields marked "opt." are not required. Fields with no dropdown are free-form text.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-builder" aria-selected="true">Name Builder</button>
+    <button class="tab" role="tab" id="tab-examples" aria-selected="false">Naming Conventions &amp; Examples</button>
+  </div>
+</header>
+<main>
+  <div id="view-builder">
+    <div class="assets" id="assets" role="tablist"></div>
+    <div class="slotbar" id="slotbar"></div>
+    <div class="toolbar">
+      <button class="btn" id="addRow">+ Add row</button>
+      <button class="btn sec" id="copyAll">Copy all names</button>
+      <button class="btn sec" id="exportCsv">Export CSV</button>
+      <button class="btn sec" id="clearAll">Clear all rows</button>
+      <span class="legend">Your rows are saved in this browser only.</span>
+    </div>
+    <div id="rows"></div>
+  </div>
+  <div id="view-examples" class="hide"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== CONFIG: dropdown options come from the workbook "Lists" tab. Edit here to change options. ===== */
+const CFG = {"lists": {"Purpose": ["Mktg", "Ops", "Rtg"], "LOB": ["All", "CL", "EB", "Wholesale", "Payroll", "PL", "Risk", "S", "Operational Updates - Permanent Office Closure", "Operational Updates - Office Relocation without Downtime", "Operational Updates - Office Relocation with Downtime", "Operational Updates - Office Reopening after Downtime", "Operational Updates - Staffing Change", "Disaster - Tornado", "Disaster - Flood", "Disaster - Hurricane", "Disaster - Wildfire", "Disaster - Winter Storm", "Disaster - Hail", "Disaster - Earthquake", "Disaster - Landslide", "Disaster - Public Health", "Disaster - Terrorism", "Pre-Configured - Onboard", "Pre-Configured - Account Stewardship", "Pre-Configured - Renewal", "Pre-Configured - Referral and Expansion", "Pre-Configured - Exit and Win-Back", "Pre-Configured - Birthdays", "Pre-Configured - Anniversaries", "Pre-Configured - Temporary Office Closure", "Compliance - Notice"], "Persona": ["CEO", "Finance", "HR", "Risk", "Benefits"], "Industry": ["Accommodation and Food Services", "Admin Support and Waste Mgt and Remediation", "Agriculture", "Arts, Entertainment and Recreation", "Construction", "Education", "Finance and Insurance", "Health Care and Social Assistance", "Manufacturing", "Mining", "Other Services (except Public Admin)", "Professional, Scientific and Tech Services", "Public Admin", "Real Estate Rental and Leasing", "Retail", "Transportation and Warehousing", "Utilities", "Wholesale"], "Region": ["East", "Midwest", "South", "West", "INT", "NAT"], "State": ["AK", "AL", "AR", "AZ", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "IA", "ID", "IL", "IN", "KS", "KY", "LA", "MA", "MD", "ME", "MI", "MN", "MO", "MS", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VT", "WA", "WI", "WV", "WY"], "PageType": ["LP", "Gated LP", "TYP", "Disaster"], "EmailType": ["Promotional", "Transactional"], "CTAType": ["Banner", "Button", "Countdown", "Embed", "Image", "Pop-up", "Slide-in"], "CTAAction": ["Download", "Contact", "Learn More", "Get Insights", "Register", "Quote"], "PagePlacement": ["TOP", "MOP", "BOP"], "FunnelStage": ["TOFU", "MOFU", "BOFU"], "FormType": ["Download", "Subscribe", "Quote Request", "Contact Us"], "ListPurpose": ["Send", "Segment", "Suppression", "Import"]}, "sub": {"Accommodation and Food Services": ["Hotels, Bed and Breakfasts", "Food Services", "Drinking Places", "Restaurants"], "Admin Support and Waste Mgt and Remediation": ["Administrative and Support Services", "Waste Management and Remediation"], "Agriculture": ["Crop Production", "Livestock or Animal Production", "Nursery", "Agribusiness"], "Arts, Entertainment and Recreation": ["Spectator Sports", "Performing Arts", "Amusement and Recreation", "Casinos"], "Construction": ["Owners and Developers", "General Contractors", "Trades", "Architects and Engineers"], "Education": ["Elementary and Secondary Schools", "Colleges", "Tech and Trade Schools"], "Finance and Insurance": ["Credit Intermediation and Related Activities", "Securities, Commodity Contracts and Other Financial Investments", "Insurance Carriers and Related Activities"], "Health Care and Social Assistance": ["Hospitals", "Ambulatory Health Care Services", "Nursing and Residential Care Facilities", "Social Assistance"], "Manufacturing": ["Fabricated Metal", "Chemical Manufacturing", "Computer and Electrical Product", "Machinery Manufacturing", "Food Manufacturing"], "Mining": ["Mining, Except Oil and Gas"], "Other Services (except Public Admin)": ["Religious, Grantmaking, Civic and Professional Organizations", "Repair and Maintenance", "Personal and Laundry Services"], "Professional, Scientific and Tech Services": ["Law Firm Solutions/Legal Services", "Computer Systems and Technology", "Accounting, Tax, Payroll", "Architects and Engineers", "Advertising and PR"], "Public Admin": ["Executive, Legislative, and Other General Gov’t Support", "Administration of HR Programs", "Justice, Public Order and Safety Activities"], "Real Estate Rental and Leasing": ["Lessors of Real Estate", "Real Estate Agents and Brokers", "Activities Related to Real Estate"], "Retail": ["Motor Vehicle and Parts Dealers", "Food and Bev Retailers", "Building Material and Garden Equipment and Supplies Dealers", "Furniture and Home Furnishings Stores"], "Transportation and Warehousing": ["Trucking and Logistics", "Medical Transportation", "Refuse and Recycle", "Public Auto and Towing"], "Utilities": ["Electric Power", "Natural Gas", "Water, Sewage and Other Systems"], "Wholesale": []}, "desc": {"Purpose": {"Mktg": "Marketing", "Ops": "Operations", "Rtg": "Routing"}, "LOB": {"CL": "Commercial Lines", "EB": "Employee Benefits", "Wholesale": "Global Wholesale", "Payroll": "Auris Payroll", "PL": "Personal Lines", "Risk": "Risk Resources", "S": "Specialty", "Operational Updates - Staffing Change": "Staffing Changes (e.g., CA Changes, Servicer Changes)", "Disaster - Tornado": "Tornado", "Disaster - Flood": "Flood", "Disaster - Hurricane": "Hurricane", "Disaster - Wildfire": "Wildfire", "Disaster - Winter Storm": "Winter Storm", "Disaster - Hail": "Hail", "Disaster - Earthquake": "Earthquake", "Disaster - Landslide": "Landslide", "Disaster - Public Health": "Public Health Event", "Disaster - Terrorism": "Act of Terrorism / Mass Violence", "Pre-Configured - Onboard": "Onboard", "Pre-Configured - Account Stewardship": "Account Stewardship", "Pre-Configured - Renewal": "Renewal", "Pre-Configured - Referral and Expansion": "Referral and Expansion", "Pre-Configured - Exit and Win-Back": "Exit and Win-Back", "Pre-Configured - Birthdays": "Birthdays", "Pre-Configured - Anniversaries": "Anniversaries", "Pre-Configured - Temporary Office Closure": "Temporary Office Closure (e.g., Town Halls, Holidays)", "Compliance - Notice": "Compliance Notices (e.g., Downgrade of a Carrier, Medicare Notices)"}, "Persona": {"CEO": "CEO/Business Owner", "Finance": "CFO/Finance Leader", "HR": "HR/People Leader", "Risk": "Risk Management", "Benefits": "Benefits Management"}, "PageType": {"LP": "Landing Page (no form)", "Gated LP": "Gated Content / Lead Magnet Landing Page", "TYP": "Thank You Page", "Disaster": "Disaster Response Communications Landing Page"}, "CTAAction": {"Contact": "Contact us", "Learn More": "E.g. see more insights on home page", "Quote": "Get a quote"}, "PagePlacement": {"TOP": "Top of Page", "MOP": "Middle of Page", "BOP": "Bottom of Page"}, "FunnelStage": {"TOFU": "Top of Funnel", "MOFU": "Middle of Funnel", "BOFU": "Bottom of Funnel"}, "Region": {"INT": "International campaigns", "NAT": "National / division-agnostic campaigns"}}, "examples": {"campaigns": [{"s": ["Mktg", "CL", "Construction - US", "Risk Report", "2026-06", ""]}, {"s": ["Mktg", "EB", "HR - US", "Benchmark Report", "2026-06", ""]}, {"s": ["Ops", "Disaster - Wildfire", "CA", "Palisades", "2025-01", ""]}, {"s": ["Ops", "Updates - Permanent Office Closure", "IL", "Chicago Office Closure", "2027-01", ""]}, {"s": ["Ops", "Pre-Configured - Temporary Office Closure", "IL", "New Years Day Office Closure", "2027-01", ""]}, {"s": ["Ops", "Pre-Configured - Temporary Office Closure", "IL", "Martin Luther King Jr Day Office Closure", "2027-01", ""]}, {"s": ["Ops", "Updates - Office Relocation Without Downtime", "IL", "Chicago Office Relocation", "2027-01", ""]}, {"s": ["Ops", "Updates - Office Relocation With Downtime", "IL", "Chicago Office Relocation", "2027-01", ""]}, {"s": ["Ops", "Updates - Office Reopening After Downtime", "IL", "Chicago Office Relocation", "2027-01", ""]}, {"s": ["Ops", "Disaster - Wildfire", "AZ - NM", "Southwest", "2027-06", ""]}, {"s": ["Ops", "Disaster - Hurricane", "FL", "Gulf Coast", "2027-09", ""]}, {"s": ["Ops", "Disaster - Winter Storm", "IL", "Chicago", "2027-01-05", ""]}, {"s": ["Ops", "Disaster - Winter Storm", "IL", "Chicago", "2027-01-31", ""]}], "pages": [{"s": ["Mktg", "CL", "Construction - US", "Risk Report", "Gated - LP", "2026-06"]}, {"s": ["Mktg", "CL", "Construction - US", "Risk Report", "TYP", "2026-06"]}, {"s": ["Mktg", "EB", "HR - US", "Benchmark Report", "Gated - LP", "2026-08"]}, {"s": ["Mktg", "EB", "HR - US", "Benchmark Report", "TYP", "2026-08"]}, {"s": ["Ops", "Disaster - Wildfire", "CA", "Palisades", "LP", "2025-01"]}, {"s": ["Ops", "Disaster - Wildfire", "AZ - NM", "Southwest", "LP", ""]}, {"s": ["Ops", "Disaster - Hurricane", "FL", "Gulf Coast", "LP", "2027-09"]}, {"s": ["Ops", "Disaster - Winter Storm", "IL", "Chicago", "LP", "2027-01"]}, {"s": ["Ops", "Disaster - Winter Storm", "IL", "Chicago", "LP", "Second storm in Jan"]}], "email": [{"s": ["Mktg", "CL", "Construction", "Risk Report", "Promotional", "2026-03"]}, {"s": ["Mktg", "CL", "Construction", "Risk Report Nurture Step 1 Welcome", "Promotional", ""]}, {"s": ["Mktg", "CL", "Construction", "Risk Report Nurture Step 2 Case Study", "Promotional", ""]}, {"s": ["Mktg", "EB", "HR", "Bulletins", "Promotional", "2026-01"]}, {"s": ["Mktg", "EB", "HR", "Benchmark Report Download Confirmation", "Transactional", ""]}, {"s": ["Ops", "Updates - Office Closure", "General", "<City> Office Closure", "Transactional", "2026-01 Winter Storm"]}, {"s": ["Ops", "Disaster - Wildfire", "CA", "Palisades", "Transactional", "2025-01"]}, {"s": ["Ops", "Updates", "General", "Internal Announcements", "Transactional", "Holiday Schedule 2026-11"]}, {"s": ["Ops", "Updates - Permanent Office Closure", "IL", "Chicago Office Closure", "Transactional", "2027-01 - 45 day notice"]}, {"s": ["Ops", "Updates - Office Relocation Without Downtime", "IL", "Chicago Office Relocation", "Transactional", "2027-01"]}, {"s": ["Ops", "Updates - Office Relocation With Downtime", "IL", "Chicago Office Relocation", "Transactional", "2027-01"]}, {"s": ["Ops", "Updates - Office Reopening After Downtime", "IL", "Chicago Office Relocation", "Transactional", "2027-01"]}, {"s": ["Ops", "Disaster - Wildfire", "CA", "Palisades", "Notification", "2025-01"]}, {"s": ["Ops", "Disaster - Hurricane", "FL", "Gulf Coast Hurricane", "Notification", "2027-09"]}, {"s": ["Ops", "Disaster - Winter Storm", "IL", "Chicago Winter Storm", "Notification", "2027-01"]}, {"s": ["Ops", "Pre-Configured - Onboard", "PL", "Personal Lines Welcome", "Transactional", "Step 1 Welcome"]}, {"s": ["Ops", "Pre-Configured - Account Stewardship", "PL", "Personal Lines Account Review", "Transactional", "Step 1 Review Invitation"]}, {"s": ["Ops", "Pre-Configured - Renewal", "PL", "Personal Lines Renewal", "Transactional", "Step 1 Renewal Reminder"]}, {"s": ["Ops", "Pre-Configured - Referral and Expansion", "PL", "Personal Lines Referral Request", "Transactional", "Step 1 Referral Request"]}, {"s": ["Ops", "Pre-Configured - Exit and Win-Back", "PL", "Personal Lines Win-Back", "Transactional", "Step 1 Reconnect"]}, {"s": ["Ops", "Pre-Configured - Birthdays", "PL", "Client Birthday Greeting", "Transactional", "Evergreen"]}, {"s": ["Ops", "Compliance - Compliance Notices", "All", "Carrier Downgrade Notice", "Transactional", "2027-01"]}, {"s": ["Ops", "Compliance - Compliance Notices", "PL", "Carrier Downgrade Notice", "Transactional", "2027-01"]}], "ctas": [{"s": ["Mktg", "Button - Download - BOP", "Construction", "Risk Report", "2026-06", ""]}, {"s": ["Mktg", "Button - Phone - TOP", "General", "<Team>", "", ""]}, {"s": ["Mktg", "Pop-up - Phone - MOP", "", "", "", ""]}], "forms": [{"s": ["Mktg", "CL", "Construction", "Risk Report", "MOFU", "Download"]}, {"s": ["Mktg", "EB", "", "Bulletins", "TOFU", "Subscribe"]}, {"s": ["Mktg", "PL", "General", "Personal Flood", "BOFU", "Quote Request"]}, {"s": ["Mktg", "Corporate", "General", "General", "BOFU", "Contact Us"]}], "segments": [{"s": ["Mktg", "EB", "Healthcare", "Send", "Bulletins Subscribers", ""]}, {"s": ["Mktg", "CL", "Construction", "Segment", "Downloaded Risk Report 2026", ""]}, {"s": ["Mktg", "Corporate", "General", "Suppression", "Unsubscribed or Bounced", ""]}, {"s": ["Mktg", "PL", "General", "Import", "Auto Renewals Q1 2026", ""]}, {"s": ["Ops", "Corporate", "General", "Send", "All Active Clients", ""]}]}, "templates": [["Campaigns", "Purpose", "[LOB] or [Client Comms Playbook - Trigger]", "[Persona] - [Industry]_[Subsector] - [Region]_[State]", "Name", "Year", ""], ["Pages", "Purpose", "[LOB] or [Client Comms Playbook - Trigger]", "[Persona] - [Industry]_[Subsector] - [Region]_[State]", "Name", "Page Type", "Detail"], ["Email", "Purpose", "[LOB] or [Client Comms Playbook - Trigger]", "[Persona] - [Industry]_[Subsector] - [Region]_[State]", "Name", "Email Type", "Detail"], ["CTAs", "Purpose", "[CTA Type - CTA Action - Page Placement]", "[Persona] - [Industry]_[Subsector] - [Region]_[State]", "Name", "", ""], ["Forms", "Purpose", "[LOB] or [Client Comms Playbook - Trigger]", "[Persona] - [Industry]_[Subsector] - [Region]_[State]", "Name", "Funnel Stage", "Form Type"], ["Segments", "Purpose", "[LOB] or [Client Comms Playbook - Trigger]", "[Persona] - [Industry]_[Subsector] - [Region]_[State]", "List Purpose", "Description", "Date Pull (static lists)"]], "guidelines": ["1. All names involve fixed slots, separated by ' | ' (space-pipe-space). Use - to separate components within a slot and _ to connect related components like industry and subindustry. Asset type is never in the name.", "2. Use the Naming Permutations tab and Naming Tool to use consistent language and spelling. Use title case and default to writing out words. Use designated abbreviations only as defined in Naming Permutations.", "3. If a slot component does not apply, leave blank. For example, if you have a role, but not an industry focus, just include the role in Slot 3. If the entire slot does not apply, write \"General\".", "4. Purpose is always Slot 1: Mkt, Ops, or Rtg. It designates the source and intention of the asset; LOB and Audience in Slots 2 and 3 then say who it is for.", "5. No special characters beyond the pipe and hyphen. Skip slashes, ampersands, quotes.", "6. Write dates as YYYY-MM (or YYYY-MM-DD) so they sort chronologically.", "7. No status in the name (Draft, Final, Old). Use HubSpot status or an Archive folder."]};
+/* ===== END CONFIG ===== */
+
+const L = CFG.lists, SUB = CFG.sub, DESC = CFG.desc;
+
+/* ---------- Asset definitions (mirror the Name Builder sections) ---------- */
+const F = (k,label,slot,o={}) => Object.assign({k,label,slot},o);
+const slot3 = [
+  F('persona','Persona','Slot 3 (opt.)',{list:'Persona'}),
+  F('industry','Industry','Slot 3 (opt.)',{list:'Industry'}),
+  F('subsector','Subsector','Slot 3 (opt.)',{special:'subsector'}),
+  F('region','Region','Slot 3 (opt.)',{list:'Region'}),
+  F('state','State','Slot 3 (opt.)',{list:'State'}),
+];
+const stdAsset = (id,title,order,s2label,nameField,x1,x2) => ({
+  id,title,order,type:'std',
+  fields:[F('purpose','Purpose','Slot 1',{list:'Purpose',req:'Purpose'}),
+          F('s2',s2label,'Slot 2',{list:'LOB',req:s2label}),
+          ...slot3, nameField, ...(x1?[x1]:[]), ...(x2?[x2]:[])]
+});
+const ASSETS = [
+  stdAsset('campaigns','Campaigns','Purpose | [LOB] or [Playbook - Trigger] | [Persona] - [Industry]_[Subsector] - [Region]_[State] | Name | Year',
+    'LOB or Trigger', F('name','Name','Slot 4',{text:true,req:'Name'}), F('x1','Year','Slot 5 (opt.)',{text:true,ph:'YYYY-MM'})),
+  stdAsset('pages','Pages','Purpose | [LOB] or [Playbook - Trigger] | [Slot 3] | Name | Page Type | Detail',
+    'LOB or Trigger', F('name','Name','Slot 4',{text:true,req:'Name'}), F('x1','Page Type','Slot 5 (opt.)',{list:'PageType'}), F('x2','Detail','Slot 6 (opt.)',{text:true,ph:'YYYY-MM'})),
+  stdAsset('email','Email','Purpose | [LOB] or [Playbook - Trigger] | [Slot 3] | Name | Email Type | Detail',
+    'LOB or Trigger', F('name','Name','Slot 4',{text:true,req:'Name'}), F('x1','Email Type','Slot 5 (opt.)',{list:'EmailType'}), F('x2','Detail','Slot 6 (opt.)',{text:true,ph:'YYYY-MM'})),
+  { id:'ctas',title:'CTAs',type:'cta',order:'Purpose | [CTA Type - CTA Action - Page Placement] | [Slot 3] | Name',
+    fields:[F('purpose','Purpose','Slot 1',{list:'Purpose',req:'Purpose'}),
+            F('ctaType','CTA Type','Slot 2',{list:'CTAType',req:'CTA Type'}),
+            F('ctaAction','CTA Action','Slot 2',{list:'CTAAction',req:'CTA Action'}),
+            F('placement','Page Placement','Slot 2',{list:'PagePlacement',req:'Page Placement'}),
+            ...slot3, F('name','Name','Slot 4',{text:true,req:'Name'})] },
+  stdAsset('forms','Forms','Purpose | [LOB] or [Playbook - Trigger] | [Slot 3] | Name | Funnel Stage | Form Type',
+    'LOB or Trigger', F('name','Name','Slot 4',{text:true,req:'Name'}), F('x1','Funnel Stage','Slot 5 (opt.)',{list:'FunnelStage'}), F('x2','Form Type','Slot 6 (opt.)',{list:'FormType'})),
+  stdAsset('segments','Segments','Purpose | [LOB] or [Playbook - Trigger] | [Slot 3] | List Purpose | Description | Date Pull (static lists)',
+    'LOB or Trigger', F('name','List Purpose','Slot 4',{list:'ListPurpose',req:'List Purpose'}), F('x1','Description','Slot 5 (opt.)',{text:true}), F('x2','Date Pull (static lists)','Slot 6 (opt.)',{text:true,ph:'YYYY-MM-DD'})),
+];
+const byId = Object.fromEntries(ASSETS.map(a=>[a.id,a]));
+
+/* ---------- Naming logic (same as the workbook formulas) ---------- */
+const join = (sep,arr) => arr.filter(x=>x!=='').join(sep);          // TEXTJOIN(sep,TRUE,...)
+function slot3Text(v){
+  const g=k=>(v[k]||'').trim();
+  if(!['persona','industry','subsector','region','state'].some(k=>g(k))) return 'General';
+  return join(' - ',[g('persona'),join('_',[g('industry'),g('subsector')]),join('_',[g('region'),g('state')])]);
+}
+function compute(asset,v){
+  const g=k=>(v[k]||'').trim();
+  const s3=slot3Text(v);
+  if(!asset.fields.some(f=>g(f.k))) return {s3,out:'',state:'empty'};
+  const missing=asset.fields.filter(f=>f.req&&!g(f.k)).map(f=>f.req);
+  if(missing.length) return {s3,out:'Missing required: '+missing.join(', '),state:'missing'};
+  let parts;
+  if(asset.type==='cta') parts=[g('purpose'),join(' - ',[g('ctaType'),g('ctaAction'),g('placement')]),s3,g('name')];
+  else parts=[g('purpose'),g('s2'),s3,g('name'),g('x1'),g('x2')];
+  return {s3,out:join(' | ',parts),state:'ok'};
+}
+const subsectorsFor = ind => (SUB[ind]||[]);
+const BAD_CHARS = /[&\/\\"'<>|]/;
+
+/* ---------- State ---------- */
+const KEY='hsNamingTool.v1';
+let S={asset:'campaigns',rows:{}};
+try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); if(p&&p.rows){S.rows=p.rows; if(byId[p.asset]) S.asset=p.asset;}}}catch(e){}
+const isBlank=r=>!Object.keys(r||{}).some(k=>String(r[k]||'').trim());
+ASSETS.forEach(a=>{
+  if(!Array.isArray(S.rows[a.id])) S.rows[a.id]=[];
+  while(S.rows[a.id].length>1 && isBlank(S.rows[a.id][S.rows[a.id].length-1])) S.rows[a.id].pop();   // drop saved trailing blank rows
+  if(!S.rows[a.id].length) S.rows[a.id]=[{}];
+});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e;};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1500);}
+function copy(text){
+  const done=()=>toast('Copied');
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fb());}else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('Copy failed');}ta.remove();}
+}
+
+/* ---------- Builder UI ---------- */
+function renderAssets(){
+  const box=$('#assets'); box.innerHTML='';
+  ASSETS.forEach(a=>{
+    const b=el('button','pill',a.title); b.setAttribute('role','tab'); b.setAttribute('aria-selected',a.id===S.asset);
+    b.onclick=()=>{S.asset=a.id;save();renderAssets();renderRows();}; box.appendChild(b);
+  });
+  const a=byId[S.asset]; const sb=$('#slotbar'); sb.innerHTML='';
+  const bb=el('b','', a.title.toUpperCase()+'  '); sb.appendChild(bb); sb.appendChild(document.createTextNode('Slot order: '+a.order));
+}
+function fillSelect(sel,items,cur){
+  sel.innerHTML=''; sel.appendChild(new Option('',''));
+  items.forEach(i=>sel.appendChild(new Option(i,i))); sel.value=items.includes(cur)?cur:'';
+}
+function renderRows(){
+  const a=byId[S.asset], box=$('#rows'); box.innerHTML='';
+  S.rows[a.id].forEach((v,i)=>box.appendChild(buildRow(a,v,i)));
+}
+function buildRow(a,v,idx){
+  const row=el('div','row');
+  const head=el('div','rowhead'); head.appendChild(el('b','', 'Row '+(idx+1))); head.appendChild(el('span','sp'));
+  const clr=el('button','btn sec sm','Clear'); const del=el('button','btn sec sm','Delete');
+  const cl=el('select','clone'); cl.title='Copy this row into another row'; cl.setAttribute('aria-label','Clone row '+(idx+1)+' to another row');
+  cl.appendChild(new Option('Clone to…','')); cl.appendChild(new Option('New row (right below)','new'));
+  S.rows[a.id].forEach((r,j)=>{ if(j!==idx) cl.appendChild(new Option('Row '+(j+1)+(Object.keys(r).some(k=>(r[k]||'').trim())?' (overwrite)':' (empty)'),String(j))); });
+  cl.onchange=()=>{
+    const val=cl.value; if(!val) return; const copyOf=JSON.parse(JSON.stringify(v));
+    if(val==='new'){ S.rows[a.id].splice(idx+1,0,copyOf); toast('Cloned to new row '+(idx+2)); }
+    else { const j=+val, tgt=S.rows[a.id][j];
+      if(Object.keys(tgt).some(k=>(tgt[k]||'').trim()) && !confirm('Row '+(j+1)+' already has values. Overwrite it with a copy of row '+(idx+1)+'?')){cl.value='';return;}
+      S.rows[a.id][j]=copyOf; toast('Cloned row '+(idx+1)+' to row '+(j+1)); }
+    save(); renderRows();
+  };
+  head.append(cl,clr,del); row.appendChild(head);
+  const grid=el('div','fields'); row.appendChild(grid);
+  const res=el('div','result'); const out=el('div','out empty'); const cp=el('button','btn sm','Copy');
+  res.append(el('span','lbl','Resulting Name'),out,cp); row.appendChild(res);
+  const ctl={};
+  const s3box=el('div','f s3'); s3box.appendChild(Object.assign(el('label'),{innerHTML:'Slot 3 (auto)<span>Built from the Slot 3 fields</span>'}));
+  const auto=el('div','auto'); s3box.appendChild(auto);
+
+  function refresh(){
+    const r=compute(a,v); auto.textContent=r.s3; out.textContent=r.out||'';
+    out.className='out '+(r.state==='missing'?'miss':r.state==='empty'?'empty':''); out.dataset.name=r.state==='ok'?r.out:'';
+    a.fields.forEach(f=>{ if(!f.text) return; const h=ctl[f.k].hint, val=v[f.k]||'';
+      if(BAD_CHARS.test(val)){h.textContent='Avoid & / \\ " \' < > | — only the pipe separator and hyphen are allowed.';h.className='hint w';} else {h.textContent='';h.className='hint';}});
+  }
+  function syncSubsector(){
+    const c=ctl.subsector, ind=v.industry||'';
+    const list=subsectorsFor(ind);
+    fillSelect(c.input,list,v.subsector);
+    if(!list.includes(v.subsector)) v.subsector='';
+    c.input.disabled=!list.length;
+    c.hint.textContent=!ind?'Pick an Industry first':(!list.length?'No subsectors listed for this industry':'');
+    c.hint.className='hint';
+  }
+  function setHint(f){ const c=ctl[f.k]; if(f.list&&DESC[f.list]){const d=DESC[f.list][v[f.k]]; c.hint.textContent=d||''; c.hint.className='hint';} }
+
+  const placeS3=a.fields.findIndex(f=>f.k==='persona');
+  a.fields.forEach((f,i)=>{
+    if(i===placeS3+5) grid.appendChild(s3box);   // auto slot after the five Slot 3 fields
+    const box=el('div','f'); const id='f'+Math.random().toString(36).slice(2);
+    const lab=el('label'); lab.htmlFor=id; lab.innerHTML=f.label+'<span>'+f.slot+'</span>'; box.appendChild(lab);
+    let input;
+    if(f.text){input=el('input'); input.type='text'; input.value=v[f.k]||''; if(f.ph) input.placeholder=f.ph; input.autocomplete='off';}
+    else{input=el('select'); if(f.special!=='subsector') fillSelect(input,L[f.list],v[f.k]);}
+    input.id=id; box.appendChild(input);
+    const hint=el('div','hint'); box.appendChild(hint); ctl[f.k]={input,hint};
+    grid.appendChild(box);
+    input.addEventListener(f.text?'input':'change',()=>{
+      v[f.k]=input.value;
+      if(f.k==='industry') syncSubsector();
+      setHint(f); refresh(); save();
+    });
+  });
+  if(!a.fields.some((f,i)=>i===placeS3+5)) grid.appendChild(s3box);
+  syncSubsector(); a.fields.forEach(setHint); refresh();
+
+  clr.onclick=()=>{S.rows[a.id][idx]={};save();renderRows();};
+  del.onclick=()=>{S.rows[a.id].splice(idx,1); if(!S.rows[a.id].length) S.rows[a.id].push({}); save();renderRows();};
+  cp.onclick=()=>{ if(out.dataset.name) copy(out.dataset.name); else toast('Nothing to copy yet'); };
+  return row;
+}
+$('#addRow').onclick=()=>{S.rows[S.asset].push({});save();renderRows();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});};
+$('#clearAll').onclick=()=>{ if(confirm('Clear all rows for '+byId[S.asset].title+'?')){S.rows[S.asset]=[{}];save();renderRows();} };
+$('#copyAll').onclick=()=>{
+  const a=byId[S.asset]; const names=S.rows[a.id].map(v=>compute(a,v)).filter(r=>r.state==='ok').map(r=>r.out);
+  if(names.length){copy(names.join('\n'));toast('Copied '+names.length+' name'+(names.length>1?'s':''));} else toast('No complete names yet');
+};
+$('#exportCsv').onclick=()=>{
+  const a=byId[S.asset]; const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const head=[...a.fields.map(f=>f.label),'Slot 3 (auto)','Resulting Name'];
+  const lines=[head.map(q).join(',')];
+  S.rows[a.id].forEach(v=>{const r=compute(a,v); if(r.state==='empty') return; lines.push([...a.fields.map(f=>v[f.k]||''),r.s3,r.out].map(q).join(','));});
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const u=URL.createObjectURL(blob);
+  const l=document.createElement('a'); l.href=u; l.download='HubSpot-'+a.title+'-names.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),500);
+};
+
+/* ---------- Examples / conventions tab ---------- */
+const EXKEYS={campaigns:'Campaigns',pages:'Pages',email:'Email',ctas:'CTAs',forms:'Forms',segments:'Segments'};
+function legacyReasons(a,s){
+  const r=[]; // s = [slot1..slot6] from the examples tab
+  if(s[0]&&!L.Purpose.includes(s[0])) r.push('Purpose "'+s[0]+'" is not in the list');
+  if(a.type==='cta'){ const p=s[1].split(' - ').map(x=>x.trim());
+    if(!(p.length===3&&L.CTAType.includes(p[0])&&L.CTAAction.includes(p[1])&&L.PagePlacement.includes(p[2]))) r.push('CTA slot 2 does not match the CTA Type / Action / Placement lists'); }
+  else if(s[1]&&!L.LOB.includes(s[1])) r.push('Slot 2 "'+s[1]+'" is not in the LOB / Trigger list');
+  if(a.type==='std'){ [['x1',4],['x2',5]].forEach(([k,i])=>{const f=a.fields.find(x=>x.k===k); if(f&&f.list&&s[i]&&!L[f.list].includes(s[i])) r.push(f.label+' "'+s[i]+'" is not in the list');}); }
+  return r;
+}
+function renderExamples(){
+  const v=$('#view-examples'); v.innerHTML='';
+  // 1. Templates
+  let c=el('section','card'); c.appendChild(el('h2','','1. Templates by asset type (slot order, left to right)'));
+  const t=el('table'); t.innerHTML='<tr><th>Asset</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Slot 4</th><th>Slot 5</th><th>Slot 6</th></tr>';
+  CFG.templates.forEach(r=>{const tr=el('tr'); r.forEach((x,i)=>tr.appendChild(el('td',i===0?'name':'',x))); t.appendChild(tr);});
+  c.appendChild(t); c.appendChild(el('p','note','Slots 1-4 are required; blank Slot 5 and 6 are skipped automatically.')); v.appendChild(c);
+  // 2. Guidelines
+  c=el('section','card'); c.appendChild(el('h2','','2. Guidelines')); const ol=el('ol','g');
+  CFG.guidelines.forEach(g=>ol.appendChild(el('li','',g.replace(/^\d+\.\s*/,'')))); c.appendChild(ol); v.appendChild(c);
+  // 3. Examples
+  c=el('section','card'); c.appendChild(el('h2','','3. Examples'));
+  c.appendChild(el('p','note','Examples carried over from the workbook. Ones flagged "Legacy" use values that are not in the current dropdown lists.'));
+  Object.keys(EXKEYS).forEach(k=>{
+    const a=byId[k]; const g=el('div','exgroup'); g.appendChild(el('h3','',EXKEYS[k]));
+    CFG.examples[k].forEach(e=>{
+      const name=e.s.filter(x=>x!=='').join(' | ');
+      const d=el('div','ex'); const wrap=el('div'); wrap.style.flex='1';
+      const code=el('code','',name); wrap.appendChild(code);
+      d.appendChild(wrap);
+      const why=legacyReasons(a,e.s);
+      if(why.length){const b=el('span','badge','Legacy'); b.title=why.join('\n'); d.appendChild(b);}
+      const cb=el('button','btn sec sm','Copy'); cb.onclick=()=>copy(name); d.appendChild(cb);
+      g.appendChild(d);
+    });
+    c.appendChild(g);
+  });
+  v.appendChild(c);
+}
+
+/* ---------- Top-level tabs ---------- */
+function showTab(which){
+  const b=which==='builder';
+  $('#view-builder').classList.toggle('hide',!b); $('#view-examples').classList.toggle('hide',b);
+  $('#tab-builder').setAttribute('aria-selected',b); $('#tab-examples').setAttribute('aria-selected',!b);
+}
+$('#tab-builder').onclick=()=>showTab('builder'); $('#tab-examples').onclick=()=>showTab('examples');
+
+renderAssets(); renderRows(); renderExamples();
+</script>
+</body>
+</html>
